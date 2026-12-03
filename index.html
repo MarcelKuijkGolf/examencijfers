@@ -1744,7 +1744,7 @@ function eerstvolgendeToets(vak){ const nu=VANDAAG(); return [...S.agenda].filte
 
 // ---------- planner ----------
 function maakPlan(vak,toetsIso,min,blok,alleen,agendaId,opt={}){
-  const nu=dag(VANDAAG()), eind=dag(toetsIso);
+  const nu=opt.vanaf?dag(opt.vanaf):dag(VANDAAG()), eind=dag(toetsIso); // vanaf: na een eerdere toets van hetzelfde vak (03-12-2026 MK)
   if(eind<nu||(eind===nu&&!opt.ookToetsdag)) return {fout:'voorbij'};
   const welDagen=opt.wel||new Set(), vastBlok=new Map();
   for(const v of S.vast) if(!v.leren&&!welDagen.has(v.dag)&&!vastBlok.has(v.dag)) vastBlok.set(v.dag,v.naam);
@@ -1786,6 +1786,8 @@ function lhTips(){
   const el=$('lhTips'); if(!el) return; el.innerHTML='';
   const t=eerstvolgendeToetsAlgemeen(); const tips=[];
   if(t) tips.push(`Plan ${BY_ID[t.vak].naam} in, 1 uur per dag`);
+  if(t&&S.agenda.filter(a=>a.datum>VANDAAG()&&BY_ID[a.vak]).length>1) tips.push('Plan al mijn toetsen in, 45 min per dag');
+  if(S.leer.some(l=>l.datum>=VANDAAG())) tips.push('Maak een Excel van mijn planning');
   tips.push('Wat moet ik vandaag doen?'); if(mijnRegio()) tips.push('Wanneer is de vakantie?'); tips.push('Geef me een leertip');
   if(!S.vast.length) tips.push('Op donderdag heb ik sport');
   for(const x of tips){ const b=document.createElement('button'); b.type='button'; b.textContent=x; b.addEventListener('click',()=>lhVerstuur(x)); el.appendChild(b); }
@@ -1814,10 +1816,11 @@ function lhBegrijp(raw){
     if(w==='datum'){ const d=datumUit(raw,true); if(d){ lhCtx.datum=d.iso; return lhPlan(); } }
     if(w==='duur'){ const m=duurUit(raw)||(/^\s*\d+\s*$/.test(raw)?(+raw<=6?+raw*60:+raw):null); if(m){ lhCtx.min=m; return lhPlan(); } }
     if(w==='vak'){ const v=vakUit(raw); if(v){ lhCtx.vak=v; return lhPlan(); } }
+    if(w==='duurAlle'){ const m=duurUit(raw)||(/^\s*\d+\s*$/.test(raw)?(+raw<=6?+raw*60:+raw):null); if(m){ const c=lhCtx.alle||{}; lhCtx={}; return lhPlanAlle({...c,min:m}); } }
   }
   if(/^(hoi|hallo|hey|hee|hi|yo|goedemorgen|goedemiddag|goedenavond|hoe gaat het)\b/.test(t)&&t.length<30) return lhBot(kies(['Hoi! Waar kan ik je mee helpen? Je kunt me bijvoorbeeld vragen om een toets in te plannen.','Hey! Zin om te plannen? Vertel me welke toets eraan komt.','Hallo! Ik sta klaar. Welke toets zullen we voorbereiden?']));
   if(/(bedankt|dankje|dank je|thanks|thx|top|super|nice|chill|lekker|cool)\b/.test(t)&&t.length<40) return lhBot(kies(['Graag gedaan! Succes met leren.','Geen probleem. Jij kan dit!','Fijn dat ik kon helpen. Vergeet niet je leermomenten af te vinken.']));
-  if(/(help|wat kan je|wat kun je|hoe werkt)/.test(t)) return lhBot('Ik kan:\n• leermomenten inplannen voor een toets ("plan 2 uur per dag voor Nederlands, op donderdag kan ik niet")\n• vertellen wat je vandaag of morgen moet doen\n• vaste afspraken onthouden ("op maandag heb ik gym")\n• een planning weghalen ("verwijder de planning voor Engels")\n• leertips geven als je even vastzit');
+  if(/(help|wat kan je|wat kun je|hoe werkt)/.test(t)) return lhBot('Ik kan:\n• leermomenten inplannen voor een toets ("plan 2 uur per dag voor Nederlands, op donderdag kan ik niet")\n• alle toetsen in één keer inplannen ("plan al mijn toetsen, 45 minuten per dag"), met per vak een eigen planning die stopt op de toetsdag\n• laten zien wat er in je toetsagenda staat ("welke toetsen heb ik?")\n• een Excel van je planning maken ("maak een Excel")\n• vertellen wat je vandaag of morgen moet doen\n• vaste afspraken onthouden ("op maandag heb ik gym")\n• een planning weghalen ("verwijder de planning voor Engels")\n• leertips geven als je even vastzit');
   if(/(geen zin|\bmoe\b|stress|zenuw|lukt (me )?niet|\bbang\b|zwaar|te veel|teveel)/.test(t)&&!/(plan|toets)/.test(t)) return lhBot(kies(['Dat is heel normaal, vooral in een toetsweek. Begin klein: zet een timer op 25 minuten en doe alleen het eerste stukje. Vaak komt de zin vanzelf als je eenmaal bezig bent.','Snap ik. Probeer het op te knippen: 25 minuten leren, 5 minuten pauze. Na vier rondes neem je een langere pauze. Zal ik je planning wat lichter maken?','Je doet het al goed door te plannen. Kies vandaag één ding en vink het af. Elke stap telt.']));
   if(/(tip|hoe leer|hoe kan ik (beter )?leren|hoe moet ik leren|leertip)/.test(t)) return lhBot(kies(['Leertip: overhoor jezelf in plaats van alleen teruglezen. Dek de antwoorden af, of laat iemand je overhoren. Dat onthoud je veel beter.','Leertip: werk met blokjes van 25 minuten en 5 minuten pauze (de pomodoro methode). Telefoon in een andere kamer helpt enorm.','Leertip: leer een beetje elke dag in plaats van alles op de laatste avond. Je brein onthoudt het beter als je het vaker terugziet.','Leertip: maak na elk hoofdstuk een mini samenvatting van 5 regels in je eigen woorden. Lukt dat, dan snap je het.']));
   if(/(verwijder|\bwis\b|\bwissen\b|haal\b.*weg|annuleer|\bstop\b|schrap)/.test(t)&&/(planning|leermoment|leren|plan)/.test(t)){
@@ -1826,6 +1829,16 @@ function lhBegrijp(raw){
     else return lhBot('Van welk vak zal ik de planning weghalen? Zeg bijvoorbeeld "verwijder de planning voor Engels".');
     const weg=voor-S.leer.length; save(); renderAgenda(); renderHome();
     return lhBot(weg?`Klaar, ik heb ${weg} leermoment${weg>1?'en':''} weggehaald${v?' voor '+BY_ID[v].naam:''}.`:'Daar stond geen planning voor die ik kon weghalen.');
+  }
+  // Excel van de planning, en de toetsen uit de agenda laten zien (03-12-2026 MK)
+  if(/(excel|xlsx|spreadsheet|exporteer|download)/.test(t)) return lhExcelNu();
+  if(/(welke|wanneer|wat|staat|staan).*(toets|toetsen|agenda)|(toets|toetsen|agenda).*(welke|wanneer|staat|staan)/.test(t)&&!/(plan|leren|leer|studeren|oefenen)/.test(t)) return lhToetsen();
+  // alle toetsen in één keer: per vak een eigen planning, elk vak stopt op de toetsdag (03-12-2026 MK)
+  const alleWoord=/(alle|alles|al mijn|mijn toetsen|per vak|elk vak|ieder vak|elke toets|iedere toets)/.test(t);
+  if(!vakUit(raw)&&!activiteitenUit(raw).length&&/(plan|planning|inplannen|leermomenten|leren|studeren|voorbereiden)/.test(t)&&(alleWoord||/(maak|zet|geef|plan)\s+(een\s+|mijn\s+)?(planning|plan)\b/.test(t)||/^(plan|planning)\b/.test(t))){
+    const dg=dagenUit(raw,null), c={min:duurUit(raw), blok:dg.blok, wel:dg.wel, alleen:dg.alleen};
+    if(!c.min){ lhCtx={alle:c, wacht:'duurAlle'}; return lhBot('Ik plan al je toetsen uit de agenda in, elk vak apart, en nooit verder dan de toetsdag zelf. Hoeveel tijd wil je per dag aan elk vak besteden? Bijvoorbeeld 45 minuten of 1 uur.'); }
+    return lhPlanAlle(c);
   }
   if(/(vandaag)/.test(t)&&!/(plan|toets)/.test(t)) return lhDag(VANDAAG(),'vandaag');
   if(/(wat|welke|moet ik).*morgen|^morgen\??$/.test(t)&&!/(plan|toets)/.test(t)) return lhDag(isoVan(dag(VANDAAG())+1),'morgen');
@@ -1900,6 +1913,103 @@ function lhAkkoord(){
     nieuweActs.length?{knoppen:[{label:`Zet ${actsTekst(nieuweActs)} vast in mijn week`,primair:true,actie:()=>lhVastOpslaan(nieuweActs)},{label:'Niet nodig',actie:()=>lhBot('Oké!')}]}:{});
   lhTips();
 }
+// ---------- alle toetsen tegelijk, en Excel (03-12-2026 MK) ----------
+let lhVoorstelAlle=null;
+function lhPlanAlle(c){
+  const nu=VANDAAG();
+  const toetsen=S.agenda.filter(a=>BY_ID[a.vak]&&a.datum>nu).sort((a,b)=>a.datum.localeCompare(b.datum));
+  lhCtx={};
+  if(!toetsen.length) return lhBot('Ik zie nog geen toetsen in je agenda die nog moeten komen. Zet ze eerst in de toetsagenda, dan plan ik ze in.');
+  const laatste=new Map(), plannen=[], over=[], rijen=[];
+  for(const a of toetsen){
+    const vorige=laatste.get(a.vak);
+    const p=maakPlan(a.vak,a.datum,c.min,c.blok||new Set(),c.alleen,a.id,{wel:c.wel,vanaf:vorige?isoVan(dag(vorige)+1):null});
+    laatste.set(a.vak,a.datum);
+    if(p.fout){ over.push(a); continue; }
+    plannen.push({a,p});
+    const {t}=toetsInfo(a);
+    for(const i of p.items) rijen.push({datum:i.datum,vak:a.vak,toetsDatum:a.datum,toetsOms:t?t[2]:(a.oms||'Toets'),minuten:i.minuten,label:i.label,agendaId:a.id,gedaan:false});
+  }
+  if(!rijen.length) return lhBot('Voor je toetsen is er nog geen dag over om te leren. Misschien kun je op een van je vrije dagen toch een uurtje?');
+  rijen.sort((x,y)=>x.datum.localeCompare(y.datum)||x.vak.localeCompare(y.vak));
+  // samen per dag: de bestaande planning van de andere vakken meetellen
+  const ids=new Set(plannen.map(x=>x.a.id)), per=new Map();
+  for(const r of rijen) per.set(r.datum,(per.get(r.datum)||0)+r.minuten);
+  const druk=[...per].filter(([iso,m])=>m+S.leer.filter(l=>l.datum===iso&&!(ids.has(l.agendaId)&&!l.gedaan&&l.datum>=nu)).reduce((s,l)=>s+l.minuten,0)>240).map(([iso])=>iso);
+  lhVoorstelAlle={rijen,ids,plannen,over,druk};
+  let tekst=`Hier is de planning per vak, ${duurTekst(c.min)} per dag. Elk vak stopt op de dag van de toets:\n`+plannen.map(({a,p})=>`• ${BY_ID[a.vak].naam}: toets ${langDatum(a.datum)}, ${p.items.length} dag${p.items.length>1?'en':''}, samen ${duurTekst(p.items.reduce((s,i)=>s+i.minuten,0))}`).join('\n');
+  if(over.length) tekst+=`\nVoor ${lijstTekst(over.map(a=>BY_ID[a.vak].naam))} is er geen dag meer om in te plannen.`;
+  if(c.alleen) tekst+=`\nAlleen op ${lijstTekst([...c.alleen].map(w=>DAGNAMEN[w]))}, zoals je vroeg.`;
+  if(druk.length) tekst+=`\nLet op: op ${lijstTekst(druk.map(kortDatum))} wordt het samen met andere vakken meer dan 4 uur.`;
+  lhBot(tekst,{knoppen:[
+    {label:'Inplannen',primair:true,actie:lhAlleAkkoord},
+    {label:'Laat maar',actie:()=>{ lhVoorstelAlle=null; lhBot(kies(['Prima, ik plan niets in.','Oké, geen probleem.'])); }}]});
+}
+function lhAlleAkkoord(){
+  const p=lhVoorstelAlle; if(!p) return;
+  const nu=VANDAAG();
+  S.leer=S.leer.filter(l=>!(p.ids.has(l.agendaId)&&!l.gedaan&&l.datum>=nu));
+  p.rijen.forEach((r,k)=>S.leer.push({id:'l'+Date.now()+k,agendaId:r.agendaId,vak:r.vak,datum:r.datum,minuten:r.minuten,label:r.label,gedaan:false}));
+  save(); lhVoorstelAlle=null;
+  wkOffset=Math.max(0,Math.floor((maandagVan(dag(p.rijen[0].datum))-maandagVan(dag(nu)))/7));
+  renderAgenda(); renderHome();
+  lhBot(kies(['Ingepland!','Staat erin!'])+` Je planning staat nu in je week, per vak. Vink de leermomenten af als je klaar bent.`,
+    {knoppen:[{label:'Download als Excel',primair:true,actie:lhExcelNu},{label:'Niet nodig',actie:()=>lhBot('Oké!')}]});
+  lhTips();
+}
+function lhToetsen(){
+  const nu=VANDAAG(), kom=S.agenda.filter(a=>a.datum>=nu&&BY_ID[a.vak]).sort((a,b)=>a.datum.localeCompare(b.datum));
+  if(!kom.length) return lhBot('Je toetsagenda is nog leeg voor de komende tijd. Zet je toetsen erin, dan kan ik ze inplannen.');
+  lhBot('Dit staat er in je toetsagenda:\n'+kom.map(a=>{ const {t}=toetsInfo(a), n=S.leer.filter(l=>l.agendaId===a.id&&!l.gedaan).length;
+    return `• ${kortDatum(a.datum)}: ${BY_ID[a.vak].naam}${t?' ('+t[2]+')':''}${n?', nog '+n+' leermoment'+(n>1?'en':'')+' ingepland':', nog niet ingepland'}`; }).join('\n'));
+}
+function planningRijen(){
+  const nu=VANDAAG();
+  return S.leer.filter(l=>l.datum>=nu&&BY_ID[l.vak]).sort((a,b)=>a.datum.localeCompare(b.datum)||a.vak.localeCompare(b.vak)).map(l=>{
+    const a=S.agenda.find(x=>x.id===l.agendaId), {t}=a?toetsInfo(a):{t:null};
+    return {datum:l.datum,vak:l.vak,toetsDatum:a?a.datum:'',toetsOms:a?(t?t[2]:(a.oms||'Toets')):'',minuten:l.minuten,label:l.label,gedaan:!!l.gedaan}; });
+}
+function lhExcelNu(){
+  const r=planningRijen();
+  if(!r.length) return lhBot('Je hebt nog geen planning. Vraag me eerst om een planning, dan maak ik er een Excel van.');
+  lhBot('Je planning staat klaar als Excel-bestand. Het wordt gedownload.');
+  planningExcel(r,'Leerplanning');
+}
+let xlsxLaad=null;
+function laadXlsx(){
+  if(window.XLSX) return Promise.resolve(window.XLSX);
+  if(!xlsxLaad) xlsxLaad=new Promise((ok,nee)=>{ const s=document.createElement('script'); s.src='https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js';
+    s.onload=()=>ok(window.XLSX); s.onerror=()=>{ xlsxLaad=null; nee(new Error('xlsx')); }; document.head.appendChild(s); });
+  return xlsxLaad;
+}
+const serieDatum=iso=>{ const [y,m,d]=iso.split('-').map(Number); return (Date.UTC(y,m-1,d)-Date.UTC(1899,11,30))/864e5; };
+const fmtSerie=s=>{ const d=new Date(Date.UTC(1899,11,30)+s*864e5); return String(d.getUTCDate()).padStart(2,'0')+'-'+String(d.getUTCMonth()+1).padStart(2,'0')+'-'+d.getUTCFullYear(); };
+const dagNaam=iso=>{ const w=DAGNAMEN[wdVan(dag(iso))]; return w.charAt(0).toUpperCase()+w.slice(1); };
+function planningBladen(rijen){
+  const kop=['Datum','Dag','Vak','Toets','Toetsdatum','Minuten','Activiteit','Gedaan'];
+  const planning=[kop, ...rijen.map(r=>[{t:'n',v:serieDatum(r.datum),z:'dd-mm-yyyy'},dagNaam(r.datum),BY_ID[r.vak].naam,r.toetsOms,{t:'n',v:serieDatum(r.toetsDatum),z:'dd-mm-yyyy'},r.minuten,r.label,r.gedaan?'ja':'nee'])];
+  const per=new Map();
+  for(const r of rijen){ const k=r.vak+'|'+r.toetsDatum; const x=per.get(k)||{vak:BY_ID[r.vak].naam,toetsDatum:r.toetsDatum,toetsOms:r.toetsOms,n:0,min:0}; x.n++; x.min+=r.minuten; per.set(k,x); }
+  const vakken=[['Vak','Toets','Toetsdatum','Leermomenten','Totaal minuten','Totaal uren'], ...[...per.values()].map(x=>[x.vak,x.toetsOms,{t:'n',v:serieDatum(x.toetsDatum),z:'dd-mm-yyyy'},x.n,x.min,{t:'n',v:Math.round(x.min/6)/10,z:'0.0'}])];
+  return {planning,vakken};
+}
+function csvDownload(rijen,naam){
+  const {planning,vakken}=planningBladen(rijen);
+  const cel=c=>{ let v=c; if(c&&typeof c==='object'){ v=c.z&&c.z.startsWith('dd')?fmtSerie(c.v):c.v; } return `"${String(v).replace(/"/g,'""')}"`; };
+  const tekst='﻿'+planning.map(r=>r.map(cel).join(';')).join('\r\n')+'\r\n\r\n'+vakken.map(r=>r.map(cel).join(';')).join('\r\n');
+  const url=URL.createObjectURL(new Blob([tekst],{type:'text/csv;charset=utf-8'}));
+  const a=document.createElement('a'); a.href=url; a.download=naam+'.csv'; document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(url),4000);
+}
+async function planningExcel(rijen,naam){
+  try{
+    const X=await laadXlsx(), {planning,vakken}=planningBladen(rijen), wb=X.utils.book_new();
+    const ws1=X.utils.aoa_to_sheet(planning); ws1['!cols']=[{wch:12},{wch:10},{wch:26},{wch:36},{wch:13},{wch:9},{wch:42},{wch:9}];
+    const ws2=X.utils.aoa_to_sheet(vakken); ws2['!cols']=[{wch:26},{wch:36},{wch:13},{wch:14},{wch:15},{wch:13}];
+    X.utils.book_append_sheet(wb,ws1,'Planning'); X.utils.book_append_sheet(wb,ws2,'Per vak');
+    X.writeFile(wb,naam+'.xlsx');
+  }catch(e){ csvDownload(rijen,naam); }
+}
+
 function actsTekst(acts){ const g=new Map(); for(const a of acts){ const k=a.naam.toLowerCase(); if(!g.has(k)) g.set(k,[]); g.get(k).push(a.dag); }
   return lijstTekst([...g.entries()].map(([n,d])=>`${n} op ${lijstTekst(d.sort((x,y)=>((x+6)%7)-((y+6)%7)).map(w=>DAGNAMEN[w]))}`)); }
 function lhVast(acts){
