@@ -649,6 +649,8 @@ body.studie-open{overflow:hidden}
 .home-leer li{position:relative}
 .oefen-link{position:absolute;right:10px;top:50%;transform:translateY(-50%);font-size:.78rem;padding:5px 9px;background:rgba(255,255,255,.14);border:0;color:#fff}
 @media (max-width:640px){.lr-analyse{grid-template-columns:minmax(0,1fr);justify-items:start}.lr-banner{grid-template-columns:auto minmax(0,1fr)}.lr-banner button{grid-column:1/-1}.flipkaart,.fk-binnen{min-height:260px}.lr-geschiedenis li{grid-template-columns:minmax(0,1fr) auto}.lr-geschiedenis li span:first-child{display:none}}
+.kijk-banner{display:flex;flex-wrap:wrap;gap:.6rem;align-items:center;justify-content:space-between;margin:.6rem .6rem 0;padding:.6rem .9rem;border-radius:12px;background:rgba(255,190,80,.12);border:1px solid rgba(255,190,80,.4);font-size:.9rem}
+.kijk-banner[hidden]{display:none}
 </style>
 
 </head>
@@ -676,6 +678,7 @@ body.studie-open{overflow:hidden}
 </svg>
 
 <div class="app">
+  <div class="kijk-banner" id="kijkBanner" hidden role="status"><span id="kijkTekst"></span><button type="button" id="kijkTerug">Terug naar mijn gegevens</button></div>
   <aside class="side">
     <a class="merk" href="#home" data-nav="home"><img src="data:image/png;base64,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" alt=""><div><b>Examencijfers</b><small id="merkSub">Ichthus College · TL4</small></div></a>
     <nav class="nav" aria-label="Hoofdmenu">
@@ -964,6 +967,7 @@ body.studie-open{overflow:hidden}
         <details class="set" id="accountPaneel" hidden>
           <summary><span class="ico g2"><svg><use href="#i-slot"/></svg></span><span class="set-tekst"><b>Account</b><small id="accSub">Naam, e-mailadres en wachtwoord</small></span><span class="chev" aria-hidden="true">›</span></summary>
           <div class="set-body">
+        <div class="leerling" id="kijkPaneel" hidden><label for="kijkKeuze" class="small muted">Gegevens bekijken van</label><select id="kijkKeuze"></select><p class="small muted" style="margin:.4em 0 0">Alleen lezen. Wijzigingen van een andere leerling worden niet opgeslagen.</p></div>
         <span hidden><b id="accNaam"></b><span id="accGebr"></span></span>
 
         <p class="small" id="accOud" hidden style="margin:0;color:var(--warn)">Je logt nog in met een gebruikersnaam. Vul hieronder je e-mailadres in, dan log je voortaan daarmee in en kun je je wachtwoord herstellen.</p>
@@ -1187,7 +1191,7 @@ function load(){
   return {actief:'l1',leerlingen:{l1:liam}};
 }
 function norm(s){return {naam:String(s.naam||'Leerling').slice(0,40),pakket:Array.isArray(s.pakket)?s.pakket.filter(id=>BY_ID[id]):[],cijfers:s.cijfers||{},ce:s.ce||{},agenda:Array.isArray(s.agenda)?s.agenda:[],tour:!!s.tour,niveau:['vmbo-bb','vmbo-kb','vmbo-gl','vmbo-tl','havo','vwo'].includes(s.niveau)?s.niveau:'vmbo-tl',leerjaar:Math.max(1,Math.min(6,parseInt(s.leerjaar)||4)),leerjaarSJ:typeof s.leerjaarSJ==='string'?s.leerjaarSJ:'',hnr:s.hnr&&typeof s.hnr==='object'&&!Array.isArray(s.hnr)?s.hnr:{},kennis:s.kennis&&typeof s.kennis==='object'&&!Array.isArray(s.kennis)?s.kennis:{},oefen:s.oefen&&typeof s.oefen==='object'&&!Array.isArray(s.oefen)?s.oefen:{},kaartjes:s.kaartjes&&typeof s.kaartjes==='object'&&!Array.isArray(s.kaartjes)?s.kaartjes:{},huiswerk:Array.isArray(s.huiswerk)?s.huiswerk.filter(h=>h&&h.datum&&h.tekst):[],pakketen:s.pakketen&&typeof s.pakketen==='object'&&!Array.isArray(s.pakketen)?s.pakketen:{},eigen:s.eigen&&typeof s.eigen==='object'&&!Array.isArray(s.eigen)?s.eigen:{},school:String(s.school||'').slice(0,60),plaats:String(s.plaats||'').slice(0,40),geboorte:/^\d{4}-\d{2}-\d{2}$/.test(s.geboorte||'')?s.geboorte:'',regio:['noord','midden','zuid'].includes(s.regio)?s.regio:'',regioAuto:s.regioAuto&&typeof s.regioAuto==='object'?s.regioAuto:null,vast:Array.isArray(s.vast)?s.vast.filter(v=>v&&v.naam&&v.dag>=0&&v.dag<=6).map(v=>({...v,naam:vastNaamVan(v.naam),leren:!!v.leren})).filter((v,i,a)=>a.findIndex(x=>x.naam===v.naam&&x.dag===v.dag)===i):[],leer:Array.isArray(s.leer)?s.leer.filter(l=>l&&l.datum&&BY_ID[l.vak]):[],foto:typeof s.foto==='string'&&s.foto.startsWith('data:image/')&&s.foto.length<200000?s.foto:''};}
-function save(){DB.leerlingen[DB.actief]=S; if(CLOUD) CLOUD.bewaar(S); else { try{localStorage.setItem(KEY,JSON.stringify(DB));}catch(e){} } document.getElementById('code').value=JSON.stringify(S);}
+function save(){DB.leerlingen[DB.actief]=S; if(KIJK){} else if(CLOUD) CLOUD.bewaar(S); else { try{localStorage.setItem(KEY,JSON.stringify(DB));}catch(e){} } document.getElementById('code').value=JSON.stringify(S);}
 
 const r1=x=>Math.round(x*10+1e-9)/10;
 const r0=x=>Math.floor(x+0.5+1e-9);
@@ -3796,6 +3800,38 @@ const isOud=u=>String((u&&u.email)||'').endsWith('@'+MAIL_DOMEIN);
 function loginMail(v){ v=normGebr(v); if(!v) return null; if(v.includes('@')) return geldigeMail(v)?v:null; return /^[a-z0-9._-]{3,30}$/.test(v)?v+'@'+MAIL_DOMEIN:null; }
 function naamVan(u){ const m=(u&&u.user_metadata)||{}; return m.naam||[m.voornaam,m.achternaam].filter(Boolean).join(' ')||m.gebruikersnaam||String((u&&u.email)||'').split('@')[0]; }
 const cacheKey=()=>'examencijfers-cloud-'+UID;
+// 09-12-2026 MK leesrechten: een ouder kan de gegevens van een leerling alleen lezen
+let KIJK=null, OWN_S=null;
+function verversKijkBanner(){ const b=$('kijkBanner'); if(!b) return; if(KIJK){ $('kijkTekst').textContent='Je bekijkt de gegevens van '+S.naam+'. Alleen lezen: wijzigingen worden niet opgeslagen.'; b.hidden=false; } else b.hidden=true; }
+async function laadKijkKeuze(){
+  const sel=$('kijkKeuze'), paneel=$('kijkPaneel'); if(!sel||!paneel||!sb||!UID) return;
+  let ids=[]; try{ const r=await sb.from('leesrechten').select('leerling_id').eq('lezer_id',UID); if(r.error) throw r.error; ids=r.data.map(x=>x.leerling_id); }catch(e){ paneel.hidden=true; return; }
+  if(!ids.length){ paneel.hidden=true; return; }
+  const opties=[];
+  for(const id of ids){ try{ const r=await sb.from('profielen').select('data').eq('user_id',id).maybeSingle(); if(r.data&&r.data.data) opties.push({id,naam:r.data.data.naam||'Leerling'}); }catch(e){} }
+  if(!opties.length){ paneel.hidden=true; return; }
+  sel.innerHTML='';
+  const eigen=document.createElement('option'); eigen.value=UID; eigen.textContent=((OWN_S||S).naam||'Mijn gegevens')+' (mijn eigen)'; eigen.selected=!KIJK; sel.appendChild(eigen);
+  for(const o of opties){ const e=document.createElement('option'); e.value=o.id; e.textContent=o.naam+' (alleen lezen)'; e.selected=!!KIJK&&KIJK.id===o.id; sel.appendChild(e); }
+  paneel.hidden=false;
+}
+async function kijkNaar(id){
+  if(!sb||!UID) return;
+  if(wijzigingOpen&&!KIJK){ clearTimeout(pushTimer); await push(); }
+  if(!id||id===UID){
+    if(OWN_S){ S=OWN_S; OWN_S=null; DB.leerlingen[DB.actief]=S; }
+    KIJK=null;
+  }else{
+    let r=null; try{ r=await sb.from('profielen').select('data').eq('user_id',id).maybeSingle(); }catch(e){}
+    if(!r||r.error||!r.data||!r.data.data){ syncStatus('Deze gegevens kunnen nu niet worden geladen','fout'); await laadKijkKeuze(); return; }
+    if(!KIJK) OWN_S=S;
+    KIJK={id}; S=norm({...r.data.data}); DB.leerlingen[DB.actief]=S;
+  }
+  openState.clear(); renderAll(); verversKijkBanner(); laadKijkKeuze();
+  syncStatus(KIJK?'Alleen lezen':'Opgeslagen', KIJK?'':'ok');
+}
+$('kijkKeuze').addEventListener('change',e=>kijkNaar(e.target.value));
+$('kijkTerug').addEventListener('click',()=>kijkNaar(UID));
 
 function bewaarCloud(s){
   try{ localStorage.setItem(cacheKey(),JSON.stringify({s,t:laatsteSync})); }catch(e){}
@@ -3803,6 +3839,7 @@ function bewaarCloud(s){
   clearTimeout(pushTimer); pushTimer=setTimeout(push,700);
 }
 async function push(){
+  if(KIJK) return;
   if(pushBezig){ nogEens=true; return; }
   pushBezig=true; const nu=new Date().toISOString();
   let fout=null;
@@ -3821,10 +3858,10 @@ function startMet(s,nieuw){
   { const m=(USER&&USER.user_metadata)||{}; s={...s}; let aangevuld=false;
     if(nieuw&&!s.leerjaarSJ) s.leerjaarSJ=huidigSchooljaar();
     for(const k of ['school','plaats','geboorte','niveau','leerjaar']) if(!s[k]&&m[k]){ s[k]=m[k]; aangevuld=true; } if(aangevuld&&!nieuw) setTimeout(()=>push(),0); }
-  S=norm(s); DB={actief:'cloud',leerlingen:{cloud:S}};
+  KIJK=null; OWN_S=null; S=norm(s); DB={actief:'cloud',leerlingen:{cloud:S}};
   CLOUD={gebr:GEBR,bewaar:bewaarCloud};
   $('login').hidden=true; $('import').hidden=true; $('herstel').hidden=true; toonApp(true); vulAccount();
-  openState.clear(); renderAll();
+  openState.clear(); renderAll(); verversKijkBanner(); laadKijkKeuze();
   go(nieuw?'instellingen':(location.hash.slice(1)||'home'),false);
   if(nieuw) push(); else if(!wijzigingOpen) syncStatus('Opgeslagen','ok');
   if(!S.tour) setTimeout(()=>toonTour(0),400);
@@ -3861,7 +3898,7 @@ function zetModus(m){
   $('liWw').autocomplete=nieuw?'new-password':'current-password'; $('liFout').textContent=''; $('liOk').textContent='';
 }
 function toonLogin(fout){
-  CLOUD=null; UID=null; USER=null; $('herstel').hidden=true; toonApp(false); $('import').hidden=true; $('login').hidden=false;
+  CLOUD=null; UID=null; USER=null; KIJK=null; OWN_S=null; verversKijkBanner(); $('herstel').hidden=true; toonApp(false); $('import').hidden=true; $('login').hidden=false;
   $('liFout').textContent=fout||''; $('liKnop').disabled=false;
 }
 function vertaal(err){
@@ -3970,7 +4007,7 @@ $('herstelForm').addEventListener('submit',async e=>{ e.preventDefault(); const 
   await naInloggen(r.data.user); });
 // bij terugkomen in de app de nieuwste versie ophalen
 async function verversVanServer(){
-  if(!UID||wijzigingOpen||pushBezig||document.visibilityState!=='visible') return;
+  if(KIJK||!UID||wijzigingOpen||pushBezig||document.visibilityState!=='visible') return;
   let r; try{ r=await haalOp(); }catch(e){ return; }
   if(r&&r.data&&r.bijgewerkt&&(!laatsteSync||r.bijgewerkt>laatsteSync)&&!wijzigingOpen){
     laatsteSync=r.bijgewerkt; S=norm(r.data); DB.leerlingen.cloud=S;
